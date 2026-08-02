@@ -1,4 +1,4 @@
-const CACHE_NAME = "twelve-chairs-shell-v1";
+const CACHE_NAME = "twelve-chairs-shell-v2";
 const APP_SHELL = ["/", "/manifest.webmanifest", "/images/khinkali-hero.jpg", "/icons/twelve-chairs-icon.png"];
 
 self.addEventListener("install", (event) => {
@@ -19,19 +19,35 @@ self.addEventListener("fetch", (event) => {
 
   if (request.method !== "GET" || url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
 
+  // Pages: network-first so a new deploy is picked up immediately,
+  // cached copy is used only when offline.
+  if (request.mode === "navigate") {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put("/", copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match("/")),
+    );
+    return;
+  }
+
+  // Static assets: cache-first for speed and offline support.
   event.respondWith(
     caches.match(request).then((cached) => {
       if (cached) return cached;
 
-      return fetch(request)
-        .then((response) => {
-          if (response.ok && (request.destination === "image" || request.destination === "style" || request.destination === "script")) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          }
-          return response;
-        })
-        .catch(() => caches.match("/"));
+      return fetch(request).then((response) => {
+        if (response.ok && (request.destination === "image" || request.destination === "style" || request.destination === "script" || request.destination === "font")) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+        }
+        return response;
+      });
     }),
   );
 });

@@ -1,8 +1,6 @@
-import type { Metadata, Viewport } from "next";
-import type { ReactNode } from "react";
 import "./globals.css";
 
-export const metadata: Metadata = {
+export const metadata = {
   title: "12 стульев — кафе-хинкальная",
   description: "Меню, самовывоз и заказы кафе-хинкальной «12 стульев».",
   manifest: "/manifest.webmanifest",
@@ -18,14 +16,14 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = {
+export const viewport = {
   themeColor: "#0b0e0c",
   colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default function RootLayout({ children }) {
   return (
     <html lang="ru">
       <body>{children}</body>

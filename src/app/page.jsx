@@ -16,48 +16,13 @@ import {
   ShoppingBag,
   SlidersHorizontal,
   Sparkles,
+  Trash2,
   UtensilsCrossed,
   X,
 } from "lucide-react";
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
-type CategoryId =
-  | "all"
-  | "khinkali"
-  | "salads"
-  | "cold"
-  | "hot-snacks"
-  | "fish"
-  | "main"
-  | "grill"
-  | "soups"
-  | "sides"
-  | "bakery"
-  | "sauces"
-  | "beer-snacks"
-  | "drinks"
-  | "desserts";
-type View = "home" | "menu" | "favorites";
-
-type BeforeInstallPromptEvent = Event & {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
-};
-
-type Dish = {
-  id: string;
-  name: string;
-  description: string;
-  price: number;
-  portion: string;
-  category: Exclude<CategoryId, "all">;
-  tag?: string;
-  accent: "lime" | "orange" | "red" | "cream" | "violet" | "green";
-};
-
-type CartItem = Dish & { quantity: number };
-
-const categories: { id: CategoryId; label: string; icon: string }[] = [
+const categories = [
   { id: "all", label: "Всё меню", icon: "✦" },
   { id: "khinkali", label: "Хинкали", icon: "◒" },
   { id: "salads", label: "Салаты", icon: "◌" },
@@ -75,12 +40,11 @@ const categories: { id: CategoryId; label: string; icon: string }[] = [
   { id: "desserts", label: "Десерты", icon: "✧" },
 ];
 
-const dishes: Dish[] = [
+const dishes = [
   { id: "khinkali-classic", name: "Хинкали классические", description: "Свинина, говядина и насыщенный бульон внутри.", price: 100, portion: "1 шт", category: "khinkali", tag: "ХИТ", accent: "lime" },
   { id: "khinkali-lamb", name: "Хинкали из баранины", description: "Ароматная баранина с грузинскими специями.", price: 100, portion: "1 шт", category: "khinkali", accent: "red" },
   { id: "khinkali-cheese", name: "Хинкали с сыром", description: "Нежный имеретинский сыр и тонкое тесто ручной лепки.", price: 90, portion: "1 шт", category: "khinkali", accent: "cream" },
   { id: "khinkali-mushrooms", name: "Хинкали с грибами", description: "Шампиньоны, ароматное масло и зелень.", price: 90, portion: "1 шт", category: "khinkali", accent: "orange" },
-  { id: "podzharka", name: "Поджарка", description: "Хрустящая поджарка к хинкали.", price: 20, portion: "1 шт", category: "khinkali", accent: "violet" },
 
   { id: "caesar-chicken", name: "Цезарь с курицей", description: "Салат айсберг, соус «Цезарь», пармезан и гренки.", price: 580, portion: "200 г", category: "salads", accent: "lime" },
   { id: "caesar-shrimp", name: "Цезарь с креветками", description: "Тигровые креветки, айсберг, пармезан и гренки.", price: 650, portion: "200 г", category: "salads", accent: "orange" },
@@ -102,11 +66,11 @@ const dishes: Dish[] = [
   { id: "salted-salmon", name: "Сёмга слабосолёная", description: "Нежная сёмга собственной засолки.", price: 680, portion: "150 г", category: "cold", accent: "orange" },
 
   { id: "kuchmachi", name: "Куч-мачи", description: "Мелкий ливер с зеленью, луком и гранатом.", price: 520, portion: "200 г", category: "hot-snacks", accent: "red" },
-  { id: "dolma", name: "Долма", description: "Мясной фарш с рисом, завернутый в виноградные листья.", price: 550, portion: "200 г", category: "hot-snacks", accent: "green" },
+  { id: "dolma", name: "Долма", description: "Мясной фарш с рисом, завёрнутый в виноградные листья.", price: 550, portion: "200 г", category: "hot-snacks", accent: "green" },
   { id: "lobio", name: "Лобио", description: "Фасоль с луком и зеленью.", price: 400, portion: "300 г", category: "hot-snacks", accent: "lime" },
-  { id: "sulguni-tomatoes", name: "Сулугуни жареный с помидорами", description: "Сыр сулугуни с сочными томатами.", price: 450, portion: "200 г", category: "hot-snacks", accent: "cream" },
+  { id: "sulguni-tomatoes", name: "Сулугуни жареный с помидорами", description: "Жареный сыр сулугуни и сочные томаты.", price: 450, portion: "200 г", category: "hot-snacks", accent: "cream" },
   { id: "mushrooms-cheese", name: "Грибы запечённые с сыром", description: "Шампиньоны под сырной корочкой.", price: 550, portion: "200 г", category: "hot-snacks", accent: "orange" },
-  { id: "shrimp-keci", name: "Креветки жареные на кеци", description: "Креветки, кинза, чеснок и белое вино.", price: 800, portion: "200 г", category: "hot-snacks", accent: "violet" },
+  { id: "shrimp-ketsi", name: "Креветки жареные на кеци", description: "Креветки, кинза, чеснок и белое сухое вино.", price: 800, portion: "200 г", category: "hot-snacks", accent: "violet" },
 
   { id: "dorado", name: "Дорадо на мангале", description: "Целая рыба, приготовленная на открытом огне.", price: 1050, portion: "1 шт", category: "fish", tag: "НА УГЛЯХ", accent: "lime" },
   { id: "seabass", name: "Сибас на мангале", description: "Нежный сибас с ароматом углей.", price: 1050, portion: "1 шт", category: "fish", accent: "green" },
@@ -125,52 +89,52 @@ const dishes: Dish[] = [
   { id: "mushroom-julienne", name: "Жульен грибной", description: "Нежный жульен с грибами и сыром.", price: 300, portion: "2 шт", category: "main", accent: "cream" },
 
   { id: "pork-neck", name: "Шашлык из свиной шейки", description: "Сочный маринованный шашлык на углях.", price: 650, portion: "200 г", category: "grill", tag: "НА УГЛЯХ", accent: "red" },
-  { id: "pork-loin", name: "Шашлык из свиной корейки", description: "Нежный шашлык из свиной корейки.", price: 620, portion: "200 г", category: "grill", accent: "orange" },
-  { id: "pork-ribs", name: "Свиные ребра на углях", description: "Румяная корочка и фирменный маринад.", price: 620, portion: "200 г", category: "grill", accent: "lime" },
-  { id: "lamb-kebab", name: "Шашлык из баранины", description: "Сочный шашлык из баранины.", price: 690, portion: "200 г", category: "grill", accent: "violet" },
-  { id: "lamb-loin", name: "Шашлык корейка баранина", description: "Нежная корейка из баранины.", price: 950, portion: "200 г", category: "grill", accent: "red" },
-  { id: "lamb-ribs", name: "Шашлык ребра баранина", description: "Ребрышки баранины на углях.", price: 650, portion: "200 г", category: "grill", accent: "cream" },
-  { id: "chicken-kebab", name: "Шашлык из курицы", description: "Нежное куриное филе, специи и зелень.", price: 520, portion: "200 г", category: "grill", accent: "lime" },
-  { id: "veal-kebab", name: "Люля-кебаб из телятины", description: "Сочный кебаб из телятины.", price: 690, portion: "200 г", category: "grill", accent: "orange" },
-  { id: "lamb-kebab-2", name: "Люля-кебаб из баранины", description: "Сочный кебаб из рубленой баранины.", price: 690, portion: "200 г", category: "grill", accent: "violet" },
-  { id: "chicken-kebab-2", name: "Люля-кебаб из курицы", description: "Нежное куриное филе и специи.", price: 580, portion: "200 г", category: "grill", accent: "green" },
-  { id: "potato-bacon", name: "Шашлык из картофеля с салом", description: "Картофель с ароматным салом.", price: 400, portion: "400 г", category: "grill", accent: "cream" },
-  { id: "potato-kurdjuk", name: "Шашлык из картофеля с курдюком", description: "Картофель с курдючным жиром.", price: 400, portion: "400 г", category: "grill", accent: "lime" },
-  { id: "lamb-small", name: "Шашлык из баранины (малая порция)", description: "Маленькая порция баранины.", price: 350, portion: "150 г", category: "grill", accent: "red" },
-  { id: "vegetables-grill", name: "Овощи на мангале", description: "Баклажаны, перец и помидоры.", price: 750, portion: "300 г", category: "grill", accent: "green" },
-  { id: "assorti-grill", name: "Шашлык ассорти", description: "Большой набор шашлыков.", price: 5500, portion: "1 порция", category: "grill", accent: "violet" },
+  { id: "pork-loin", name: "Шашлык из свиной корейки", description: "Нежная свиная корейка на углях.", price: 620, portion: "200 г", category: "grill", accent: "orange" },
+  { id: "pork-ribs", name: "Свиные ребра на углях", description: "Румяная корочка, фирменный маринад и лук.", price: 620, portion: "200 г", category: "grill", accent: "cream" },
+  { id: "lamb-shashlik", name: "Шашлык из баранины", description: "Классический шашлык из отборной баранины.", price: 690, portion: "200 г", category: "grill", accent: "red" },
+  { id: "lamb-loin", name: "Шашлык корейка баранина", description: "Корейка ягнёнка на косточке с дымком.", price: 950, portion: "200 г", category: "grill", accent: "violet" },
+  { id: "lamb-ribs", name: "Шашлык ребра баранина", description: "Бараньи рёбрышки на углях.", price: 650, portion: "200 г", category: "grill", accent: "orange" },
+  { id: "chicken-shashlik", name: "Шашлык из курицы", description: "Сочный куриный шашлык в маринаде.", price: 520, portion: "200 г", category: "grill", accent: "lime" },
+  { id: "veal-kebab", name: "Люля-кебаб из телятины", description: "Кебаб из рубленой телятины с зеленью.", price: 690, portion: "200 г", category: "grill", accent: "red" },
+  { id: "lamb-kebab", name: "Люля-кебаб из баранины", description: "Сочный кебаб из рубленой баранины.", price: 690, portion: "200 г", category: "grill", accent: "violet" },
+  { id: "chicken-kebab", name: "Люля-кебаб из курицы", description: "Нежное куриное филе, специи и зелень.", price: 580, portion: "200 г", category: "grill", accent: "lime" },
+  { id: "potato-salo", name: "Шашлык из картофеля с салом", description: "Картофель на углях с ломтиками сала.", price: 400, portion: "400 г", category: "grill", accent: "cream" },
+  { id: "potato-kurdyuk", name: "Шашлык из картофеля с курдюком", description: "Картофель на углях с курдюком.", price: 400, portion: "400 г", category: "grill", accent: "orange" },
+  { id: "lamb-small", name: "Шашлык из баранины (малая порция)", description: "Малая порция шашлыка из баранины.", price: 350, portion: "150 г", category: "grill", accent: "green" },
+  { id: "vegetables-grill", name: "Овощи на мангале", description: "Баклажаны, болгарский перец и помидоры.", price: 750, portion: "300 г", category: "grill", accent: "green" },
+  { id: "shashlik-assorti", name: "Шашлык ассорти", description: "Большой сет шашлыков для всей компании.", price: 5500, portion: "1 сет", category: "grill", tag: "ДЛЯ КОМПАНИИ", accent: "red" },
 
   { id: "kharcho", name: "Харчо", description: "Наваристый суп с говядиной, рисом и специями.", price: 450, portion: "300 г", category: "soups", accent: "red" },
   { id: "solyanka", name: "Солянка", description: "Густой мясной суп с маслинами и лимоном.", price: 450, portion: "350 г", category: "soups", accent: "orange" },
   { id: "borsch", name: "Борщ", description: "Домашний борщ по классическому рецепту.", price: 380, portion: "300 г", category: "soups", accent: "violet" },
   { id: "noodle-soup", name: "Суп лапша по-домашнему", description: "Куриный бульон с домашней лапшой.", price: 450, portion: "250 г", category: "soups", accent: "cream" },
-  { id: "mushroom-cream", name: "Крем-суп из шампиньонов", description: "Нежный крем-суп из грибов.", price: 500, portion: "300 г", category: "soups", accent: "green" },
+  { id: "mushroom-cream-soup", name: "Крем-суп из шампиньонов", description: "Нежный сливочный крем-суп из шампиньонов.", price: 500, portion: "300 г", category: "soups", accent: "green" },
 
   { id: "village-potatoes", name: "Картофель по-деревенски", description: "Запечённые дольки картофеля со специями.", price: 300, portion: "200 г", category: "sides", accent: "orange" },
-  { id: "home-potatoes", name: "Картофель по-домашнему", description: "Домашний картофель с луком.", price: 300, portion: "200 г", category: "sides", accent: "lime" },
-  { id: "boiled-potatoes", name: "Картофель отварной", description: "Нежный отварной картофель.", price: 250, portion: "200 г", category: "sides", accent: "cream" },
-  { id: "fries", name: "Картофель фри", description: "Хрустящий картофель фри.", price: 320, portion: "200 г", category: "sides", accent: "red" },
-  { id: "mushroom-potatoes", name: "Картофель с грибами", description: "Обжаренный картофель с грибами.", price: 380, portion: "300 г", category: "sides", accent: "cream" },
-  { id: "mexican-potatoes", name: "Картошка с мексиканским соусом", description: "Картофель с ярким пряным соусом.", price: 350, portion: "300 г", category: "sides", accent: "orange" },
+  { id: "home-potatoes", name: "Картофель по-домашнему", description: "Жареный картофель по-домашнему.", price: 300, portion: "200 г", category: "sides", accent: "cream" },
+  { id: "boiled-potatoes", name: "Картофель отварной", description: "Отварной картофель с маслом и зеленью.", price: 250, portion: "200 г", category: "sides", accent: "green" },
+  { id: "fries", name: "Картофель фри", description: "Хрустящий картофель фри.", price: 320, portion: "200 г", category: "sides", accent: "lime" },
+  { id: "mushroom-potatoes", name: "Картофель с грибами", description: "Обжаренный картофель с грибами.", price: 380, portion: "300 г", category: "sides", accent: "violet" },
+  { id: "mexican-potatoes", name: "Картошка с мексиканским соусом", description: "Картофель с ярким пряным соусом.", price: 350, portion: "300 г", category: "sides", accent: "red" },
 
   { id: "khachapuri-megrelian", name: "Хачапури по-мегрельски", description: "Закрытая лепёшка с двумя слоями сыра.", price: 650, portion: "500 г", category: "bakery", tag: "ЛЮБИМОЕ", accent: "orange" },
-  { id: "khachapuri-imeretian", name: "Хачапури по-имеретински", description: "Закрытая лепёшка с одним слоем сыра.", price: 600, portion: "450 г", category: "bakery", accent: "cream" },
-  { id: "khachapuri-adygei", name: "Хачапури по-аджарски", description: "Открытая лепёшка с сыром и яйцом.", price: 580, portion: "400 г", category: "bakery", accent: "lime" },
-  { id: "khachapuri-spinach", name: "Хачапури со шпинатом и сыром", description: "Лепёшка с сыром и шпинатом.", price: 600, portion: "400 г", category: "bakery", accent: "green" },
+  { id: "khachapuri-imeretian", name: "Хачапури по-имеретенски", description: "Закрытая лепёшка с одним слоем сыра.", price: 600, portion: "450 г", category: "bakery", accent: "cream" },
+  { id: "khachapuri-adjarian", name: "Хачапури по-аджарски", description: "Открытая лепёшка с сыром и яйцом.", price: 580, portion: "400 г", category: "bakery", accent: "lime" },
+  { id: "khachapuri-spinach", name: "Хачапури со шпинатом и сыром", description: "Лепёшка с сочной начинкой из шпината и сыра.", price: 600, portion: "400 г", category: "bakery", accent: "green" },
   { id: "lobiani", name: "Лобиани", description: "Лепёшка с фасолью.", price: 500, portion: "400 г", category: "bakery", accent: "violet" },
   { id: "kubdari", name: "Кубдари", description: "Пирог с мясом.", price: 680, portion: "500 г", category: "bakery", accent: "red" },
-  { id: "mchadi", name: "Мчади", description: "Кукурузные лепёшки.", price: 200, portion: "2 шт / 150 г", category: "bakery", accent: "cream" },
-  { id: "lavash", name: "Лаваш", description: "Тонкий армянский лаваш.", price: 100, portion: "1 шт", category: "bakery", accent: "lime" },
+  { id: "mchadi", name: "Мчади", description: "Кукурузные лепёшки.", price: 200, portion: "2 шт · 150 г", category: "bakery", accent: "cream" },
+  { id: "lavash", name: "Лаваш", description: "Свежий лаваш к любому блюду.", price: 100, portion: "1 шт", category: "bakery", accent: "orange" },
 
   { id: "tkemali", name: "Ткемали", description: "Классический грузинский сливовый соус.", price: 100, portion: "70 г", category: "sauces", accent: "green" },
   { id: "satsebeli", name: "Сацебели", description: "Томатный соус с пряными травами.", price: 100, portion: "70 г", category: "sauces", accent: "red" },
   { id: "adjika", name: "Аджика", description: "Острый домашний соус.", price: 100, portion: "70 г", category: "sauces", accent: "orange" },
-  { id: "horseradish", name: "Хрен", description: "Острый хрен к мясу.", price: 100, portion: "70 г", category: "sauces", accent: "cream" },
-  { id: "mayonnaise", name: "Майонез", description: "Классический майонез.", price: 100, portion: "70 г", category: "sauces", accent: "violet" },
-  { id: "sour-cream", name: "Сметана", description: "Свежая сметана.", price: 100, portion: "70 г", category: "sauces", accent: "lime" },
-  { id: "ketchup", name: "Кетчуп", description: "Домашний кетчуп.", price: 100, portion: "70 г", category: "sauces", accent: "red" },
-  { id: "garlic-sauce", name: "Чесночный соус", description: "Нежный соус с чесноком и зеленью.", price: 70, portion: "70 г", category: "sauces", accent: "cream" },
-  { id: "cheese-sauce", name: "Сырный соус", description: "Нежный сырный соус.", price: 100, portion: "70 г", category: "sauces", accent: "orange" },
+  { id: "horseradish", name: "Хрен", description: "Ядрёный хрен к мясу и рыбе.", price: 100, portion: "70 г", category: "sauces", accent: "lime" },
+  { id: "mayo", name: "Майонез", description: "Классический майонез.", price: 100, portion: "70 г", category: "sauces", accent: "cream" },
+  { id: "sour-cream", name: "Сметана", description: "Свежая сметана.", price: 100, portion: "70 г", category: "sauces", accent: "cream" },
+  { id: "ketchup", name: "Кетчуп", description: "Томатный кетчуп.", price: 100, portion: "70 г", category: "sauces", accent: "red" },
+  { id: "garlic-sauce", name: "Чесночный соус", description: "Нежный соус с чесноком и зеленью.", price: 70, portion: "70 г", category: "sauces", accent: "violet" },
+  { id: "cheese-sauce", name: "Сырный соус", description: "Сливочный соус с сыром.", price: 100, portion: "70 г", category: "sauces", accent: "orange" },
 
   { id: "garlic-croutons", name: "Гренки с чесноком", description: "Хрустящие ржаные гренки с чесноком.", price: 200, portion: "100 г", category: "beer-snacks", accent: "lime" },
 
@@ -183,11 +147,11 @@ const dishes: Dish[] = [
   { id: "baklava", name: "Пахлава", description: "Многослойная пахлава с грецким орехом.", price: 250, portion: "80 г", category: "desserts", accent: "orange" },
   { id: "jam", name: "Варенье ассорти", description: "Домашнее варенье к чаю.", price: 250, portion: "100 г", category: "desserts", accent: "red" },
   { id: "georgian-honey", name: "Мёд грузинский", description: "Натуральный цветочный мёд к чаю.", price: 250, portion: "100 г", category: "desserts", accent: "lime" },
-  { id: "fruit-plate", name: "Фрукты", description: "Сезонное фруктовое ассорти.", price: 2800, portion: "1 кг", category: "desserts", accent: "violet" },
+  { id: "fruit-plate", name: "Фрукты", description: "Сезонное фруктовое ассорти.", price: 2800, portion: "порция", category: "desserts", accent: "violet" },
 ];
 
-const money = (value: number) => `${new Intl.NumberFormat("ru-RU").format(value)} ₽`;
-const glyphFor = (category: Dish["category"]) => {
+const money = (value) => `${new Intl.NumberFormat("ru-RU").format(value)} ₽`;
+const glyphFor = (category) => {
   if (category === "khinkali") return "◒";
   if (category === "grill") return "♨";
   if (category === "fish") return "≈";
@@ -199,26 +163,26 @@ const glyphFor = (category: Dish["category"]) => {
 };
 
 export default function HomePage() {
-  const [activeCategory, setActiveCategory] = useState<CategoryId>("all");
+  const [activeCategory, setActiveCategory] = useState("all");
   const [search, setSearch] = useState("");
-  const [view, setView] = useState<View>("home");
-  const [cart, setCart] = useState<CartItem[]>([]);
-  const [favorites, setFavorites] = useState<string[]>([]);
+  const [view, setView] = useState("home");
+  const [cart, setCart] = useState([]);
+  const [favorites, setFavorites] = useState([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
-  const [selectedDish, setSelectedDish] = useState<Dish | null>(null);
+  const [selectedDish, setSelectedDish] = useState(null);
   const [toast, setToast] = useState("");
-  const [orderId, setOrderId] = useState<number | null>(null);
+  const [orderId, setOrderId] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [installPrompt, setInstallPrompt] = useState(null);
   const [isInstalled, setIsInstalled] = useState(false);
   const [installHelpOpen, setInstallHelpOpen] = useState(false);
 
   useEffect(() => {
     const savedCart = window.localStorage.getItem("twelve-chairs-cart");
     const savedFavorites = window.localStorage.getItem("twelve-chairs-favorites");
-    if (savedCart) setCart(JSON.parse(savedCart) as CartItem[]);
-    if (savedFavorites) setFavorites(JSON.parse(savedFavorites) as string[]);
+    if (savedCart) setCart(JSON.parse(savedCart));
+    if (savedFavorites) setFavorites(JSON.parse(savedFavorites));
   }, []);
 
   useEffect(() => { window.localStorage.setItem("twelve-chairs-cart", JSON.stringify(cart)); }, [cart]);
@@ -229,12 +193,12 @@ export default function HomePage() {
       navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => undefined);
     }
 
-    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
     setIsInstalled(isStandalone);
 
-    const handleBeforeInstallPrompt = (event: Event) => {
+    const handleBeforeInstallPrompt = (event) => {
       event.preventDefault();
-      setInstallPrompt(event as BeforeInstallPromptEvent);
+      setInstallPrompt(event);
     };
     const handleAppInstalled = () => {
       setIsInstalled(true);
@@ -263,7 +227,7 @@ export default function HomePage() {
     return result;
   }, [activeCategory, favorites, search, view]);
 
-  const addToCart = (dish: Dish) => {
+  const addToCart = (dish) => {
     setCart((items) => {
       const found = items.find((item) => item.id === dish.id);
       if (found) return items.map((item) => (item.id === dish.id ? { ...item, quantity: item.quantity + 1 } : item));
@@ -273,16 +237,16 @@ export default function HomePage() {
     window.setTimeout(() => setToast(""), 2400);
   };
 
-  const changeQuantity = (id: string, delta: number) => {
+  const changeQuantity = (id, delta) => {
     setCart((items) => items.map((item) => (item.id === id ? { ...item, quantity: item.quantity + delta } : item)).filter((item) => item.quantity > 0));
   };
+  const toggleFavorite = (id) => setFavorites((items) => (items.includes(id) ? items.filter((item) => item !== id) : [...items, id]));
   const clearCart = () => {
     setCart([]);
     setToast("Корзина очищена");
-    window.setTimeout(() => setToast(""), 1800);
+    window.setTimeout(() => setToast(""), 2400);
   };
-  const toggleFavorite = (id: string) => setFavorites((items) => (items.includes(id) ? items.filter((item) => item !== id) : [...items, id]));
-  const selectCategory = (category: CategoryId) => { setActiveCategory(category); setSearch(""); setView("menu"); };
+  const selectCategory = (category) => { setActiveCategory(category); setSearch(""); setView("menu"); };
   const handleInstall = async () => {
     if (!installPrompt) {
       setInstallHelpOpen(true);
@@ -294,7 +258,7 @@ export default function HomePage() {
     if (choice.outcome === "accepted") setInstallPrompt(null);
   };
 
-  const submitOrder = async (event: FormEvent<HTMLFormElement>) => {
+  const submitOrder = async (event) => {
     event.preventDefault();
     if (!cart.length) return;
     setIsSubmitting(true);
@@ -310,7 +274,7 @@ export default function HomePage() {
           items: cart.map(({ id, name, price, quantity, portion }) => ({ id, name, price, quantity, portion })),
         }),
       });
-      const data = (await response.json()) as { orderId?: number; message?: string };
+      const data = await response.json();
       if (!response.ok || !data.orderId) throw new Error(data.message || "Ошибка оформления");
       setOrderId(data.orderId);
       setCart([]);
@@ -372,7 +336,7 @@ export default function HomePage() {
         </nav>
 
         {selectedDish && <DishModal dish={selectedDish} favorite={favorites.includes(selectedDish.id)} onClose={() => setSelectedDish(null)} onFavorite={toggleFavorite} onAdd={(dish) => { addToCart(dish); setSelectedDish(null); }} />}
-        {cartOpen && <CartDrawer cart={cart} cartTotal={cartTotal} onClose={() => setCartOpen(false)} onChangeQuantity={changeQuantity} onCheckout={() => { if (cart.length) setCheckoutOpen(true); }} onClear={clearCart} />}
+        {cartOpen && <CartDrawer cart={cart} cartTotal={cartTotal} onClose={() => setCartOpen(false)} onChangeQuantity={changeQuantity} onClear={clearCart} onCheckout={() => { if (cart.length) setCheckoutOpen(true); }} />}
         {checkoutOpen && <CheckoutModal total={cartTotal} onClose={() => setCheckoutOpen(false)} onSubmit={submitOrder} isSubmitting={isSubmitting} />}
         {orderId && <OrderSuccess id={orderId} onClose={() => setOrderId(null)} />}
         {installHelpOpen && <InstallHelpModal onClose={() => setInstallHelpOpen(false)} />}
@@ -381,34 +345,34 @@ export default function HomePage() {
   );
 }
 
-function FeaturedDish({ dish, onAdd }: { dish: Dish; onAdd: (dish: Dish) => void }) {
+function FeaturedDish({ dish, onAdd }) {
   return <article className={`featured-card ${dish.accent}`}><div className="featured-shape">{glyphFor(dish.category)}</div><span>{dish.tag}</span><h3>{dish.name}</h3><div><b>{money(dish.price)}</b><button onClick={() => onAdd(dish)} aria-label={`Добавить ${dish.name}`}><Plus size={18} /></button></div></article>;
 }
 
-function DishCard({ dish, isFavorite, onFavorite, onAdd, onOpen }: { dish: Dish; isFavorite: boolean; onFavorite: (id: string) => void; onAdd: (dish: Dish) => void; onOpen: (dish: Dish) => void }) {
+function DishCard({ dish, isFavorite, onFavorite, onAdd, onOpen }) {
   return <article className="dish-card"><button className={`dish-visual ${dish.accent}`} onClick={() => onOpen(dish)} aria-label={`Подробнее: ${dish.name}`}><span>{glyphFor(dish.category)}</span>{dish.tag && <em>{dish.tag}</em>}</button><div className="dish-info"><div className="dish-title"><button onClick={() => onOpen(dish)}>{dish.name}</button><button className={isFavorite ? "heart-button saved" : "heart-button"} onClick={() => onFavorite(dish.id)} aria-label="Добавить в избранное"><Heart size={18} fill={isFavorite ? "currentColor" : "none"} /></button></div><p>{dish.description}</p><div className="dish-bottom"><span>{dish.portion}</span><b>{money(dish.price)}</b><button onClick={() => onAdd(dish)} aria-label={`Добавить ${dish.name}`}><Plus size={18} /></button></div></div></article>;
 }
 
-function EmptyFavorites({ onMenu }: { onMenu: () => void }) {
+function EmptyFavorites({ onMenu }) {
   return <div className="empty-state"><Heart size={27} /><h3>Здесь пока пусто</h3><p>Сохраняйте блюда сердечком, чтобы быстро найти их позже.</p><button onClick={onMenu}>Открыть меню</button></div>;
 }
 
-function DishModal({ dish, favorite, onClose, onFavorite, onAdd }: { dish: Dish; favorite: boolean; onClose: () => void; onFavorite: (id: string) => void; onAdd: (dish: Dish) => void }) {
+function DishModal({ dish, favorite, onClose, onFavorite, onAdd }) {
   return <div className="modal-backdrop" onMouseDown={onClose}><section className="dish-modal" onMouseDown={(event) => event.stopPropagation()}><button className="modal-close" onClick={onClose}><X size={20} /></button><div className={`modal-visual ${dish.accent}`}><span>{glyphFor(dish.category)}</span></div><div className="modal-content"><div className="modal-kicker">{categories.find((item) => item.id === dish.category)?.label} · {dish.portion}</div><h2>{dish.name}</h2><p>{dish.description}</p><div className="modal-note"><UtensilsCrossed size={17} />Готовим сразу после вашего заказа</div><div className="modal-actions"><button className={favorite ? "modal-favorite saved" : "modal-favorite"} onClick={() => onFavorite(dish.id)}><Heart size={19} fill={favorite ? "currentColor" : "none"} /></button><button className="add-main" onClick={() => onAdd(dish)}>В корзину <b>{money(dish.price)}</b><Plus size={18} /></button></div></div></section></div>;
 }
 
-function CartDrawer({ cart, cartTotal, onClose, onChangeQuantity, onCheckout, onClear }: { cart: CartItem[]; cartTotal: number; onClose: () => void; onChangeQuantity: (id: string, delta: number) => void; onCheckout: () => void; onClear: () => void }) {
-  return <div className="modal-backdrop cart-backdrop" onMouseDown={onClose}><section className="cart-drawer" onMouseDown={(event) => event.stopPropagation()}><header><div><span>ВАШ ЗАКАЗ</span><h2>Корзина</h2></div><button className="modal-close" onClick={onClose}><X size={20} /></button></header>{cart.length ? <><div className="cart-lines">{cart.map((item) => <div className="cart-line" key={item.id}><div className={`cart-symbol ${item.accent}`}>{glyphFor(item.category)}</div><div><b>{item.name}</b><span>{item.portion} · {money(item.price)}</span><div className="quantity"><button onClick={() => onChangeQuantity(item.id, -1)}><Minus size={15} /></button><strong>{item.quantity}</strong><button onClick={() => onChangeQuantity(item.id, 1)}><Plus size={15} /></button></div></div><em>{money(item.price * item.quantity)}</em></div>)}</div><div className="cart-summary"><p><span>Блюда</span><b>{money(cartTotal)}</b></p><div><span>Итого</span><strong>{money(cartTotal)}</strong></div></div><div className="cart-actions"><button className="clear-cart-btn" onClick={onClear}>Очистить корзину</button><button className="checkout-button" onClick={onCheckout}>Оформить заказ <ChevronRight size={19} /></button></div></> : <div className="cart-empty"><ShoppingBag size={29} /><h3>Корзина пуста</h3><p>Добавьте любимые блюда из меню.</p><button onClick={onClose}>К меню</button></div>}</section></div>;
+function CartDrawer({ cart, cartTotal, onClose, onChangeQuantity, onClear, onCheckout }) {
+  return <div className="modal-backdrop cart-backdrop" onMouseDown={onClose}><section className="cart-drawer" onMouseDown={(event) => event.stopPropagation()}><header><div><span>ВАШ ЗАКАЗ</span><h2>Корзина</h2></div><button className="modal-close" onClick={onClose}><X size={20} /></button></header>{cart.length ? <><div className="cart-lines">{cart.map((item) => <div className="cart-line" key={item.id}><div className={`cart-symbol ${item.accent}`}>{glyphFor(item.category)}</div><div><b>{item.name}</b><span>{item.portion} · {money(item.price)}</span><div className="quantity"><button onClick={() => onChangeQuantity(item.id, -1)}><Minus size={15} /></button><strong>{item.quantity}</strong><button onClick={() => onChangeQuantity(item.id, 1)}><Plus size={15} /></button></div></div><em>{money(item.price * item.quantity)}</em></div>)}</div><button className="clear-cart-button" onClick={onClear}><Trash2 size={16} />Очистить корзину</button><div className="cart-summary"><p><span>Блюда</span><b>{money(cartTotal)}</b></p><div><span>Итого</span><strong>{money(cartTotal)}</strong></div></div><button className="checkout-button" onClick={onCheckout}>Оформить заказ <ChevronRight size={19} /></button></> : <div className="cart-empty"><ShoppingBag size={29} /><h3>Корзина пуста</h3><p>Добавьте любимые блюда из меню.</p><button onClick={onClose}>К меню</button></div>}</section></div>;
 }
 
-function CheckoutModal({ total, onClose, onSubmit, isSubmitting }: { total: number; onClose: () => void; onSubmit: (event: FormEvent<HTMLFormElement>) => void; isSubmitting: boolean }) {
+function CheckoutModal({ total, onClose, onSubmit, isSubmitting }) {
   return <div className="modal-backdrop" onMouseDown={onClose}><form className="checkout-modal" onSubmit={onSubmit} onMouseDown={(event) => event.stopPropagation()}><header><div><span>ЗАКАЗ НА САМОВЫВОЗ</span><h2>Оформление</h2></div><button type="button" className="modal-close" onClick={onClose}><X size={20} /></button></header><label>Ваше имя<input name="name" required minLength={2} placeholder="Как к вам обращаться?" /></label><label>Телефон<input name="phone" required minLength={6} inputMode="tel" placeholder="+7 (___) ___-__-__" /></label><label>Комментарий к заказу<textarea name="comment" placeholder="Например, без лука" rows={2} /></label><div className="checkout-address"><MapPin size={18} /><div><b>Самовывоз · Советская, 33/1</b><span>Мы позвоним, когда заказ будет готов</span></div></div><button className="checkout-button" disabled={isSubmitting}>{isSubmitting ? "Отправляем..." : <>Заказать · {money(total)} <ChevronRight size={19} /></>}</button></form></div>;
 }
 
-function OrderSuccess({ id, onClose }: { id: number; onClose: () => void }) {
+function OrderSuccess({ id, onClose }) {
   return <div className="modal-backdrop success-backdrop"><section className="success-modal"><div className="success-icon"><PackageCheck size={30} /></div><span>ЗАКАЗ ПРИНЯТ</span><h2>Спасибо!</h2><p>Заказ №{id} уже на кухне. Мы свяжемся с вами, когда его можно будет забрать.</p><div><Clock3 size={17} />Ориентировочно 30–40 минут</div><button onClick={onClose}>Отлично</button></section></div>;
 }
 
-function InstallHelpModal({ onClose }: { onClose: () => void }) {
+function InstallHelpModal({ onClose }) {
   return <div className="modal-backdrop success-backdrop" onMouseDown={onClose}><section className="install-modal" onMouseDown={(event) => event.stopPropagation()}><button className="modal-close" onClick={onClose}><X size={20} /></button><div className="install-icon"><Download size={27} /></div><span>ПРИЛОЖЕНИЕ «12 СТУЛЬЕВ»</span><h2>Установите на телефон</h2><p>После установки меню открывается отдельным приложением, а выбранные блюда и избранное сохраняются на устройстве.</p><div className="install-steps"><b>iPhone / Safari</b><ol><li>Нажмите «Поделиться» внизу Safari.</li><li>Выберите «На экран “Домой”».</li><li>Подтвердите добавление.</li></ol></div><div className="install-steps"><b>Android / Chrome</b><p>Откройте меню браузера ⋮ и выберите «Установить приложение» или «Добавить на главный экран».</p></div><button onClick={onClose}>Понятно</button></section></div>;
 }
