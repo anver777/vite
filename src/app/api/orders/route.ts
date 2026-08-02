@@ -33,6 +33,10 @@ function normalizeItems(value: unknown): OrderItem[] | null {
 }
 
 export async function POST(request: Request) {
+  if (!process.env.DATABASE_URL) {
+    return Response.json({ message: "Сервис заказов временно недоступен" }, { status: 503 });
+  }
+
   try {
     const body: unknown = await request.json();
     if (!body || typeof body !== "object") {
