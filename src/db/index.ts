@@ -5,23 +5,27 @@ const globalForDb = globalThis as typeof globalThis & {
   __arenaNextJsPostgresqlPool?: Pool;
 };
 
-function createPool() {
-  const databaseUrl = process.env.DATABASE_URL;
+let pool: Pool | null = null;
+let dbInstance: ReturnType<typeof drizzle> | null = null;
 
-  if (!databaseUrl) {
-    throw new Error("DATABASE_URL is required");
+export function getDb() {
+  if (!process.env.DATABASE_URL) {
+    throw new Error("DATABASE_URL is not set");
   }
 
-  const pool =
-    globalForDb.__arenaNextJsPostgresqlPool ??
-    new Pool({ connectionString: databaseUrl });
+  if (!pool) {
+    pool =
+      globalForDb.__arenaNextJsPostgresqlPool ??
+      new Pool({ connectionString: process.env.DATABASE_URL });
 
-  if (process.env.NODE_ENV !== "production") {
-    globalForDb.__arenaNextJsPostgresqlPool = pool;
+    if (process.env.NODE_ENV !== "production") {
+      globalForDb.__arenaNextJsPostgresqlPool = pool;
+    }
+
+    dbInstance = drizzle(pool);
   }
 
-  return pool;
+  return dbInstance!;
 }
 
-export const pool = createPool();
-export const db = drizzle(pool);
+export { pool, dbInstance as db };

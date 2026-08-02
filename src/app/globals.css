@@ -185,6 +185,10 @@ button { cursor: pointer; }
 .cart-summary strong { font-size: 19px; color: var(--lime); }
 .checkout-button { width: 100%; min-height: 52px; }
 .checkout-button:disabled { opacity: .55; cursor: wait; }
+
+.cart-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 15px; }
+.clear-cart-btn { width: 100%; min-height: 44px; border: 1px solid var(--line); color: #ff7e7e; background: rgba(255, 126, 126, 0.08); border-radius: 10px; font-size: 13px; font-weight: 700; transition: .2s ease; }
+.clear-cart-btn:hover { background: rgba(255, 126, 126, 0.15); }
 .cart-empty { min-height: calc(100svh - 130px); display: flex; align-items: center; justify-content: center; flex-direction: column; text-align: center; color: var(--muted); }
 .cart-empty > svg { color: var(--lime); }
 .cart-empty h3 { color: var(--cream); font-size: 19px; margin: 12px 0 4px; }

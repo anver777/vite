@@ -276,6 +276,11 @@ export default function HomePage() {
   const changeQuantity = (id: string, delta: number) => {
     setCart((items) => items.map((item) => (item.id === id ? { ...item, quantity: item.quantity + delta } : item)).filter((item) => item.quantity > 0));
   };
+  const clearCart = () => {
+    setCart([]);
+    setToast("Корзина очищена");
+    window.setTimeout(() => setToast(""), 1800);
+  };
   const toggleFavorite = (id: string) => setFavorites((items) => (items.includes(id) ? items.filter((item) => item !== id) : [...items, id]));
   const selectCategory = (category: CategoryId) => { setActiveCategory(category); setSearch(""); setView("menu"); };
   const handleInstall = async () => {
@@ -367,7 +372,7 @@ export default function HomePage() {
         </nav>
 
         {selectedDish && <DishModal dish={selectedDish} favorite={favorites.includes(selectedDish.id)} onClose={() => setSelectedDish(null)} onFavorite={toggleFavorite} onAdd={(dish) => { addToCart(dish); setSelectedDish(null); }} />}
-        {cartOpen && <CartDrawer cart={cart} cartTotal={cartTotal} onClose={() => setCartOpen(false)} onChangeQuantity={changeQuantity} onCheckout={() => { if (cart.length) setCheckoutOpen(true); }} />}
+        {cartOpen && <CartDrawer cart={cart} cartTotal={cartTotal} onClose={() => setCartOpen(false)} onChangeQuantity={changeQuantity} onCheckout={() => { if (cart.length) setCheckoutOpen(true); }} onClear={clearCart} />}
         {checkoutOpen && <CheckoutModal total={cartTotal} onClose={() => setCheckoutOpen(false)} onSubmit={submitOrder} isSubmitting={isSubmitting} />}
         {orderId && <OrderSuccess id={orderId} onClose={() => setOrderId(null)} />}
         {installHelpOpen && <InstallHelpModal onClose={() => setInstallHelpOpen(false)} />}
@@ -392,8 +397,8 @@ function DishModal({ dish, favorite, onClose, onFavorite, onAdd }: { dish: Dish;
   return <div className="modal-backdrop" onMouseDown={onClose}><section className="dish-modal" onMouseDown={(event) => event.stopPropagation()}><button className="modal-close" onClick={onClose}><X size={20} /></button><div className={`modal-visual ${dish.accent}`}><span>{glyphFor(dish.category)}</span></div><div className="modal-content"><div className="modal-kicker">{categories.find((item) => item.id === dish.category)?.label} · {dish.portion}</div><h2>{dish.name}</h2><p>{dish.description}</p><div className="modal-note"><UtensilsCrossed size={17} />Готовим сразу после вашего заказа</div><div className="modal-actions"><button className={favorite ? "modal-favorite saved" : "modal-favorite"} onClick={() => onFavorite(dish.id)}><Heart size={19} fill={favorite ? "currentColor" : "none"} /></button><button className="add-main" onClick={() => onAdd(dish)}>В корзину <b>{money(dish.price)}</b><Plus size={18} /></button></div></div></section></div>;
 }
 
-function CartDrawer({ cart, cartTotal, onClose, onChangeQuantity, onCheckout }: { cart: CartItem[]; cartTotal: number; onClose: () => void; onChangeQuantity: (id: string, delta: number) => void; onCheckout: () => void }) {
-  return <div className="modal-backdrop cart-backdrop" onMouseDown={onClose}><section className="cart-drawer" onMouseDown={(event) => event.stopPropagation()}><header><div><span>ВАШ ЗАКАЗ</span><h2>Корзина</h2></div><button className="modal-close" onClick={onClose}><X size={20} /></button></header>{cart.length ? <><div className="cart-lines">{cart.map((item) => <div className="cart-line" key={item.id}><div className={`cart-symbol ${item.accent}`}>{glyphFor(item.category)}</div><div><b>{item.name}</b><span>{item.portion} · {money(item.price)}</span><div className="quantity"><button onClick={() => onChangeQuantity(item.id, -1)}><Minus size={15} /></button><strong>{item.quantity}</strong><button onClick={() => onChangeQuantity(item.id, 1)}><Plus size={15} /></button></div></div><em>{money(item.price * item.quantity)}</em></div>)}</div><div className="cart-summary"><p><span>Блюда</span><b>{money(cartTotal)}</b></p><div><span>Итого</span><strong>{money(cartTotal)}</strong></div></div><button className="checkout-button" onClick={onCheckout}>Оформить заказ <ChevronRight size={19} /></button></> : <div className="cart-empty"><ShoppingBag size={29} /><h3>Корзина пуста</h3><p>Добавьте любимые блюда из меню.</p><button onClick={onClose}>К меню</button></div>}</section></div>;
+function CartDrawer({ cart, cartTotal, onClose, onChangeQuantity, onCheckout, onClear }: { cart: CartItem[]; cartTotal: number; onClose: () => void; onChangeQuantity: (id: string, delta: number) => void; onCheckout: () => void; onClear: () => void }) {
+  return <div className="modal-backdrop cart-backdrop" onMouseDown={onClose}><section className="cart-drawer" onMouseDown={(event) => event.stopPropagation()}><header><div><span>ВАШ ЗАКАЗ</span><h2>Корзина</h2></div><button className="modal-close" onClick={onClose}><X size={20} /></button></header>{cart.length ? <><div className="cart-lines">{cart.map((item) => <div className="cart-line" key={item.id}><div className={`cart-symbol ${item.accent}`}>{glyphFor(item.category)}</div><div><b>{item.name}</b><span>{item.portion} · {money(item.price)}</span><div className="quantity"><button onClick={() => onChangeQuantity(item.id, -1)}><Minus size={15} /></button><strong>{item.quantity}</strong><button onClick={() => onChangeQuantity(item.id, 1)}><Plus size={15} /></button></div></div><em>{money(item.price * item.quantity)}</em></div>)}</div><div className="cart-summary"><p><span>Блюда</span><b>{money(cartTotal)}</b></p><div><span>Итого</span><strong>{money(cartTotal)}</strong></div></div><div className="cart-actions"><button className="clear-cart-btn" onClick={onClear}>Очистить корзину</button><button className="checkout-button" onClick={onCheckout}>Оформить заказ <ChevronRight size={19} /></button></div></> : <div className="cart-empty"><ShoppingBag size={29} /><h3>Корзина пуста</h3><p>Добавьте любимые блюда из меню.</p><button onClick={onClose}>К меню</button></div>}</section></div>;
 }
 
 function CheckoutModal({ total, onClose, onSubmit, isSubmitting }: { total: number; onClose: () => void; onSubmit: (event: FormEvent<HTMLFormElement>) => void; isSubmitting: boolean }) {

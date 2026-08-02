@@ -1,4 +1,4 @@
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { orders, type OrderItem } from "@/db/schema";
 
 export const dynamic = "force-dynamic";
@@ -57,6 +57,8 @@ export async function POST(request: Request) {
     if (!Number.isSafeInteger(total) || total < 1) {
       return Response.json({ message: "Не удалось рассчитать сумму" }, { status: 400 });
     }
+
+    const db = getDb();
 
     const [created] = await db
       .insert(orders)
