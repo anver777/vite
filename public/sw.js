@@ -1,4 +1,4 @@
-const CACHE_NAME = "twelve-chairs-shell-v2";
+const CACHE_NAME = "twelve-chairs-shell-v3";
 const APP_SHELL = ["/", "/manifest.webmanifest", "/images/khinkali-hero.jpg", "/icons/twelve-chairs-icon.png"];
 
 self.addEventListener("install", (event) => {

@@ -177,12 +177,18 @@ export default function HomePage() {
   const [installPrompt, setInstallPrompt] = useState(null);
   const [isInstalled, setIsInstalled] = useState(false);
   const [installHelpOpen, setInstallHelpOpen] = useState(false);
+  const [installBannerHidden, setInstallBannerHidden] = useState(true);
 
   useEffect(() => {
     const savedCart = window.localStorage.getItem("twelve-chairs-cart");
     const savedFavorites = window.localStorage.getItem("twelve-chairs-favorites");
     if (savedCart) setCart(JSON.parse(savedCart));
     if (savedFavorites) setFavorites(JSON.parse(savedFavorites));
+    setInstallBannerHidden(window.localStorage.getItem("twelve-chairs-install-banner") === "hidden");
+
+    const shortcut = new URLSearchParams(window.location.search).get("shortcut");
+    if (shortcut === "menu") { setActiveCategory("all"); setView("menu"); }
+    if (shortcut === "cart") setCartOpen(true);
   }, []);
 
   useEffect(() => { window.localStorage.setItem("twelve-chairs-cart", JSON.stringify(cart)); }, [cart]);
@@ -258,6 +264,11 @@ export default function HomePage() {
     if (choice.outcome === "accepted") setInstallPrompt(null);
   };
 
+  const hideInstallBanner = () => {
+    setInstallBannerHidden(true);
+    window.localStorage.setItem("twelve-chairs-install-banner", "hidden");
+  };
+
   const submitOrder = async (event) => {
     event.preventDefault();
     if (!cart.length) return;
@@ -292,7 +303,7 @@ export default function HomePage() {
         <header className="topbar">
           <button className="brand" aria-label="На главную" onClick={() => setView("home")}><span className="brand-mark">12</span><span className="brand-type"><b>СТУЛЬЕВ</b><small>кафе-хинкальная</small></span></button>
           <div className="top-actions">
-            {!isInstalled && <button className="install-button" aria-label="Установить приложение" onClick={handleInstall}><Download size={15} /><span>Установить</span></button>}
+            {!isInstalled && <button className="install-mini" aria-label="Установить приложение" title="Установить приложение" onClick={handleInstall}><Download size={16} /></button>}
             <button className="profile-button" aria-label="Контакты ресторана" onClick={() => setToast("ул. Советская, 33/1 · 8 967 021 11 00")}><Phone size={17} /></button>
           </div>
         </header>
@@ -315,6 +326,13 @@ export default function HomePage() {
               <div className="section-heading"><div><span>СЕГОДНЯ ОСОБЕННО</span><h2>Берут чаще всего</h2></div><button onClick={() => selectCategory("all")}>Все <ChevronRight size={16} /></button></div>
               <div className="featured-row">{dishes.filter((dish) => dish.tag).slice(0, 3).map((dish) => <FeaturedDish key={dish.id} dish={dish} onAdd={addToCart} />)}</div>
             </section>
+
+            {!isInstalled && !installBannerHidden && <section className="install-banner">
+              <img src="/icons/twelve-chairs-icon.png" alt="" width={38} height={38} />
+              <div><b>Приложение «12 стульев»</b><span>Меню и корзина всегда под рукой</span></div>
+              <button className="install-banner-cta" onClick={handleInstall}>Скачать</button>
+              <button className="install-banner-close" aria-label="Скрыть" onClick={hideInstallBanner}><X size={14} /></button>
+            </section>}
           </>}
 
           {(view === "menu" || view === "favorites") && <section className="menu-page">
